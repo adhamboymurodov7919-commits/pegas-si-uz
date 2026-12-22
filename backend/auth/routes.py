@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from auth.supabase_service import get_supabase
 from auth.dependencies import get_current_user
+from database.profiles_service import get_profile
 
 router = APIRouter(tags=["Authentication"])
 
@@ -43,7 +44,8 @@ def login(data: AuthRequest):
 
 @router.get("/me")
 def me(user=Depends(get_current_user)):
+    profile = get_profile(user.get("sub"))
     return {
-        "message": "PEGAS authenticated user",
-        "user": user
+        "user": user,
+        "profile": profile
     }

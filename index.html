@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Pegasus</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="description" content="Pegasus: o'zbek tilidagi shaxsiy yordamchi">
+<meta name="theme-color" content="#040b1c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://vradwvdlcaiarzxrjehu.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/192.png">
+</head>
+<body data-mode="idle" data-page="loading">
+
+<!-- Kirish sahifasi -->
+<main id="auth" hidden>
+  <h1>Pegasus</h1>
+  <p class="lead">O'zbek tilida gaplashadigan yordamchingiz: savolingizga javob beradi, internetdan qidiradi va vazifalaringizni eslatadi.</p>
+  <form id="af" class="card">
+    <h2 id="atitle">Kirish</h2>
+    <label id="lemail">Email<input id="email" type="email" required autocomplete="username"></label>
+    <label id="lpass"><span id="passname">Parol</span><input id="pass" type="password" required minlength="8" autocomplete="current-password"></label>
+    <p id="amsg" role="status"></p>
+    <button class="main" id="ago">Kirish</button>
+    <div class="row">
+      <button type="button" class="link" id="aswitch">Akkaunt ochish</button>
+      <button type="button" class="link" id="aforgot">Parolni unutdim</button>
+    </div>
+  </form>
+  <p class="soft">Javoblarni sun'iy intellekt (Claude) yozadi va u xato qilishi mumkin. Savollaringiz javob olish uchun Anthropic kompaniyasiga yuboriladi, suhbatlaringiz akkauntingizda saqlanadi. Pegasus egasi bazadagi yozuvlarni ko'ra oladi, shuning uchun parol va karta raqamlarini yozmang.</p>
+</main>
+
+<!-- Ilova -->
+<div id="app" hidden>
+  <nav aria-label="Bo'limlar">
+    <strong>Pegasus</strong>
+    <button data-v="chat" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Suhbat</button>
+    <button data-v="chats"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Tarix</button>
+    <button data-v="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg>Vazifalar</button>
+    <button data-v="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Sozlamalar</button>
+  </nav>
+  <main>
+    <section id="chat">
+      <div id="scene">
+        <!-- Vaqtinchalik rasm: Pegas yulduz turkumi. Windows panelining yangi dizayni tayyor bo'lgach almashtiriladi. -->
+        <svg viewBox="40 0 540 210" aria-hidden="true"><path id="lines" d="M250 52L392 40L410 158L262 166ZM262 166L196 186L150 160L84 178M250 52L178 40L120 66M250 52L190 88L128 104M392 40L470 24L540 44"/><g id="stars"><circle cx="250" cy="52" r="6"/><circle cx="392" cy="40" r="7"/><circle cx="410" cy="158" r="5"/><circle cx="262" cy="166" r="6"/><circle cx="196" cy="186" r="4"/><circle cx="150" cy="160" r="4"/><circle cx="84" cy="178" r="7"/><circle cx="178" cy="40" r="4"/><circle cx="120" cy="66" r="4"/><circle cx="190" cy="88" r="4"/><circle cx="128" cy="104" r="4"/><circle cx="470" cy="24" r="4"/><circle cx="540" cy="44" r="4"/></g></svg>
+        <p id="mode" role="status">Tayyorman</p>
+        <button id="new" type="button">Yangi suhbat</button>
+      </div>
+      <div id="scroll"><div id="log" aria-live="polite"></div></div>
+      <form id="f">
+        <button type="button" id="mic" aria-pressed="false" aria-label="Gapirish"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <textarea id="q" rows="1" maxlength="4000" aria-label="Savol" placeholder="Savolingizni yozing"></textarea>
+        <button class="main" id="send">Yuborish</button>
+      </form>
+    </section>
+    <section id="chats" class="page" hidden><h2>Saqlangan suhbatlar</h2><p class="soft" id="cinfo" role="status"></p><ul id="cl"></ul></section>
+    <section id="tasks" class="page" hidden>
+      <h2>Vazifalar</h2>
+      <form id="tf"><label class="grow">Vazifa<input id="tt" required maxlength="500" placeholder="Nima qilish kerak?"></label><label>Eslatish vaqti<input id="td" type="datetime-local"></label><button class="main">Qo'shish</button></form>
+      <p class="err" id="tinfo" role="status"></p><ul id="tl"></ul>
+      <p class="soft">Eslatma Pegasus ochiq turganda chiqadi.</p>
+    </section>
+    <section id="settings" class="page" hidden>
+      <h2>Sozlamalar</h2>
+      <label class="set"><input type="checkbox" id="voice">Javoblarni ovoz chiqarib o'qish</label>
+      <p class="soft" id="vinfo"></p>
+      <h3>Telefonga o'rnatish</h3>
+      <p class="soft" id="iinfo"></p>
+      <button id="install" hidden>Pegasusni o'rnatish</button>
+      <h3>Akkaunt</h3>
+      <p id="who"></p><p class="soft" id="quota"></p>
+      <div class="row"><button id="out">Chiqish</button><button id="erase">Akkauntni o'chirish</button></div>
+      <p class="err" id="sinfo" role="status"></p>
+    </section>
+  </main>
+</div>
+<script src="config.js"></script>
+<script src="vendor/supabase-2.120.1.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

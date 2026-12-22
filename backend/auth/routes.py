@@ -1,46 +1,45 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from auth.jwt import create_access_token
+from auth.supabase_service import get_supabase
 
 router = APIRouter(tags=["Authentication"])
 
 
-class LoginRequest(BaseModel):
-    email: str
-    password: str
-
-
-class RegisterRequest(BaseModel):
+class AuthRequest(BaseModel):
     email: str
     password: str
 
 
 @router.post("/register")
-def register(data: RegisterRequest):
-    # Supabase Auth user creation will be connected in the next step.
-    if not data.email or not data.password:
-        raise HTTPException(status_code=400, detail="Credentials required")
-
-    return {
-        "message": "Registration endpoint ready for Supabase Auth",
-        "email": data.email
-    }
+def register(data: AuthRequest):
+    try:
+        client = get_supabase()
+        result = client.auth.sign_up({
+            "email": data.email,
+            "password": data.password
+        })
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.post("/login")
-def login(data: LoginRequest):
-    # Demo authentication. Supabase Auth verification will replace this.
-    if not data.email or not data.password:
-        raise HTTPException(status_code=400, detail="Credentials required")
-
-    token = create_access_token({"sub": data.email})
-
-    return {
-        "access_token": token,
-        "token_type": "bearer"
-    }
+def login(data: AuthRequest):
+    try:
+        client = get_supabase()
+        result = client.auth.sign_in_with_password({
+            "email": data.email,
+            "password": data.password
+        })
+        return {
+            "access_token": result.session.access_token,
+            "refresh_token": result.session.refresh_token,
+            "token_type": "bearer"
+        }
+    except Exception as e:
+        raise HTTPException(status_code=401, detail=str(e))
 
 
 @router.get("/me")
 def me():
-    return {"message": "Authenticated PEGAS user"}
+    return {"message": "PEGAS authenticated user"}

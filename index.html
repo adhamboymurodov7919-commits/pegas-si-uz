@@ -5,18 +5,19 @@
 <title>Pegasus</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="description" content="Pegasus: o'zbek tilidagi shaxsiy yordamchi">
-<meta name="theme-color" content="#040b1c">
+<meta name="theme-color" content="#020817">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://vradwvdlcaiarzxrjehu.supabase.co; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/192.png">
 <link rel="apple-touch-icon" href="icons/192.png">
 </head>
-<body data-mode="idle" data-page="loading">
+<body data-mode="idle">
+<canvas id="scene" aria-hidden="true"></canvas>
 
 <!-- Kirish sahifasi -->
 <main id="auth" hidden>
-  <h1>Pegasus</h1>
+  <h1><img src="img/logo.webp" alt="" width="72" height="72">Pegasus</h1>
   <p class="lead">O'zbek tilida gaplashadigan yordamchingiz: savolingizga javob beradi, internetdan qidiradi va vazifalaringizni eslatadi.</p>
   <form id="af" class="card">
     <h2 id="atitle">Kirish</h2>
@@ -35,7 +36,7 @@
 <!-- Ilova -->
 <div id="app" hidden>
   <nav aria-label="Bo'limlar">
-    <strong>Pegasus</strong>
+    <strong><img src="img/logo.webp" alt="" width="52" height="52">Pegasus</strong>
     <button data-v="chat" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Suhbat</button>
     <button data-v="chats"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>Tarix</button>
     <button data-v="tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></svg>Vazifalar</button>
@@ -43,9 +44,7 @@
   </nav>
   <main>
     <section id="chat">
-      <div id="scene">
-        <!-- Vaqtinchalik rasm: Pegas yulduz turkumi. Windows panelining yangi dizayni tayyor bo'lgach almashtiriladi. -->
-        <svg viewBox="40 0 540 210" aria-hidden="true"><path id="lines" d="M250 52L392 40L410 158L262 166ZM262 166L196 186L150 160L84 178M250 52L178 40L120 66M250 52L190 88L128 104M392 40L470 24L540 44"/><g id="stars"><circle cx="250" cy="52" r="6"/><circle cx="392" cy="40" r="7"/><circle cx="410" cy="158" r="5"/><circle cx="262" cy="166" r="6"/><circle cx="196" cy="186" r="4"/><circle cx="150" cy="160" r="4"/><circle cx="84" cy="178" r="7"/><circle cx="178" cy="40" r="4"/><circle cx="120" cy="66" r="4"/><circle cx="190" cy="88" r="4"/><circle cx="128" cy="104" r="4"/><circle cx="470" cy="24" r="4"/><circle cx="540" cy="44" r="4"/></g></svg>
+      <div id="stage">
         <p id="mode" role="status">Tayyorman</p>
         <button id="new" type="button">Yangi suhbat</button>
       </div>
@@ -67,6 +66,8 @@
       <h2>Sozlamalar</h2>
       <label class="set"><input type="checkbox" id="voice">Javoblarni ovoz chiqarib o'qish</label>
       <p class="soft" id="vinfo"></p>
+      <label class="set"><input type="checkbox" id="anim">Harakatli rasm</label>
+      <p class="soft">O'chirsangiz, telefon batareyasi kamroq sarflanadi.</p>
       <h3>Telefonga o'rnatish</h3>
       <p class="soft" id="iinfo"></p>
       <button id="install" hidden>Pegasusni o'rnatish</button>
@@ -79,6 +80,7 @@
 </div>
 <script src="config.js"></script>
 <script src="vendor/supabase-2.120.1.js"></script>
+<script src="scene.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

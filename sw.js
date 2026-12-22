@@ -1,7 +1,8 @@
 // Sahifaning o'zi telefonda saqlanadi, shuning uchun ilova tez ochiladi.
 // Suhbat va akkaunt so'rovlari (Supabase) bu yerdan o'tmaydi va saqlanmaydi.
-const CACHE = "pegasus-1";
-const FILES = ["./", "style.css", "app.js", "config.js", "vendor/supabase-2.120.1.js", "manifest.webmanifest", "icons/192.png"];
+const CACHE = "pegasus-2";
+const FILES = ["./", "style.css", "app.js", "scene.js", "config.js", "vendor/supabase-2.120.1.js", "manifest.webmanifest", "icons/192.png",
+  "img/registon.webp", "img/yigit.webp", "img/yigit-gap.webp", "img/yigit-koz.webp", "img/logo.webp"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

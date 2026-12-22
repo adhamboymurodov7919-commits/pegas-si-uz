@@ -53,6 +53,7 @@ const showForm = (name, message = "") => {
   $("amsg").textContent = message;
   $("auth").hidden = false;
   $("app").hidden = true;
+  Scene.home = false;
 };
 $("aswitch").onclick = () => showForm(form === "in" ? "up" : "in");
 $("aforgot").onclick = () => showForm("forgot");
@@ -114,7 +115,7 @@ const linkError = /error_code=/.test(location.hash) ? "Havola eskirgan yoki ishl
 
 // ---------- Suhbat ----------
 const MODES = { idle: "Tayyorman", listen: "Eshityapman…", think: "Javob tayyorlayapman…", speak: "Gapiryapman…" };
-const mode = (m) => { document.body.dataset.mode = m; $("mode").textContent = MODES[m]; };
+const mode = (m) => { document.body.dataset.mode = Scene.mode = m; $("mode").textContent = MODES[m]; };
 const NAMES = {
   add_task: "Vazifa qo'shyapman", list_tasks: "Vazifalarni ko'ryapman", complete_task: "Vazifani belgilayapman",
   web_search: "Internetdan qidiryapman", web_fetch: "Saytni o'qiyapman",
@@ -394,6 +395,7 @@ $("install").onclick = async () => { await prompt.prompt(); $("install").hidden 
 window.addEventListener("appinstalled", () => { $("install").hidden = true; $("iinfo").textContent = "Pegasus o'rnatildi."; });
 
 function view(name) {
+  Scene.home = name === "chat";
   for (const s of document.querySelectorAll("#app section")) s.hidden = s.id !== name;
   for (const b of document.querySelectorAll("nav button")) b.dataset.v === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
   if (name === "chats") loadChats();
@@ -401,5 +403,16 @@ function view(name) {
   if (name === "settings") { resetErase(); $("sinfo").textContent = ""; }
 }
 document.querySelector("nav").onclick = (e) => { const b = e.target.closest("button"); if (b) view(b.dataset.v); };
+
+// ---------- Sahna ----------
+Scene.base = "img/";
+Scene.on = $("anim").checked = pref("anim", true);
+$("anim").onchange = () => { keep("anim", Scene.on = $("anim").checked); Scene.redraw(); };
+Scene.area = () => {
+  const r = $("stage").getBoundingClientRect();
+  return r.width && r.height ? [r.left, r.top, r.width, r.height] : null;
+};
+new ResizeObserver(() => Scene.redraw()).observe($("stage"));
+Scene.start();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }

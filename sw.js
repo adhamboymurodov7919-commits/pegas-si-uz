@@ -1,6 +1,6 @@
 // Sahifaning o'zi telefonda saqlanadi, shuning uchun ilova tez ochiladi.
 // Suhbat va akkaunt so'rovlari (Supabase) bu yerdan o'tmaydi va saqlanmaydi.
-const CACHE = "pegasus-2";
+const CACHE = "pegasus-3";
 const FILES = ["./", "style.css", "app.js", "scene.js", "config.js", "vendor/supabase-2.120.1.js", "manifest.webmanifest", "icons/192.png",
   "img/registon.webp", "img/yigit.webp", "img/yigit-gap.webp", "img/yigit-koz.webp", "img/logo.webp"];
 

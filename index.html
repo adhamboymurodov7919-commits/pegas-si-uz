@@ -17,6 +17,7 @@
 
 <!-- Kirish sahifasi -->
 <main id="auth" hidden>
+  <p id="inapp" class="note" hidden>Bu sahifa ilova ichida ochilgan. Yuqoridagi uch nuqtani bosib, "Brauzerda ochish"ni tanlang. Shunda Pegasusni telefonga o'rnatsa bo'ladi.</p>
   <h1><img src="img/logo.webp" alt="" width="72" height="72">Pegasus</h1>
   <p class="lead">O'zbek tilida gaplashadigan yordamchingiz: savolingizga javob beradi, internetdan qidiradi va vazifalaringizni eslatadi.</p>
   <form id="af" class="card">
@@ -30,7 +31,7 @@
       <button type="button" class="link" id="aforgot">Parolni unutdim</button>
     </div>
   </form>
-  <p class="soft">Javoblarni sun'iy intellekt (Claude) yozadi va u xato qilishi mumkin. Savollaringiz javob olish uchun Anthropic kompaniyasiga yuboriladi, suhbatlaringiz akkauntingizda saqlanadi. Pegasus egasi bazadagi yozuvlarni ko'ra oladi, shuning uchun parol va karta raqamlarini yozmang.</p>
+  <p class="soft">Javoblarni sun'iy intellekt (Claude) yozadi va u xato qilishi mumkin. Savollaringiz javob olish uchun Anthropic kompaniyasiga yuboriladi, suhbatlaringiz akkauntingizda saqlanadi. Claude kalitingiz faqat shu qurilmada turadi, bazaga yozilmaydi. Pegasus egasi bazadagi suhbatlarni ko'ra oladi, shuning uchun parol va karta raqamlarini yozmang.</p>
 </main>
 
 <!-- Ilova -->
@@ -62,6 +63,18 @@
       <p class="err" id="tinfo" role="status"></p><ul id="tl"></ul>
       <p class="soft">Eslatma Pegasus ochiq turganda chiqadi.</p>
     </section>
+    <section id="key" class="page" hidden>
+      <h2>Claude kaliti</h2>
+      <p>Pegasus javoblarni Claude xizmatidan oladi. Uning kalitini o'zingiz ochasiz va ishlatganingizga qarab o'zingiz to'laysiz.</p>
+      <ol>
+        <li><a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Claude Console</a> saytida akkaunt oching va hisobni to'ldiring.</li>
+        <li><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Kalitlar sahifasida</a> yangi kalit ochib, nusxalang. U faqat bir marta ko'rinadi.</li>
+        <li>Kalitni shu yerga qo'ying.</li>
+      </ol>
+      <form id="kf"><label class="grow">Kalit<input id="kt" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."></label><button class="main" id="kgo">Saqlash</button></form>
+      <p class="err" id="kinfo" role="status"></p>
+      <p class="soft">Kalit faqat shu qurilmada saqlanadi. Savol berganingizda u Pegasus serveri orqali Claude'ga boradi, serverda qolmaydi. Akkauntdan chiqsangiz, qurilmadan o'chadi.</p>
+    </section>
     <section id="settings" class="page" hidden>
       <h2>Sozlamalar</h2>
       <label class="set"><input type="checkbox" id="voice">Javoblarni ovoz chiqarib o'qish</label>
@@ -73,6 +86,10 @@
       <button id="install" hidden>Pegasusni o'rnatish</button>
       <h3>Akkaunt</h3>
       <p id="who"></p><p class="soft" id="quota"></p>
+      <h3>Claude kaliti</h3>
+      <p class="soft" id="kstate"></p>
+      <div class="row"><button id="kopen">Kalitni kiritish</button><button id="kdrop" hidden>Kalitni o'chirish</button></div>
+      <h3>Akkauntdan chiqish</h3>
       <div class="row"><button id="out">Chiqish</button><button id="erase">Akkauntni o'chirish</button></div>
       <p class="err" id="sinfo" role="status"></p>
     </section>

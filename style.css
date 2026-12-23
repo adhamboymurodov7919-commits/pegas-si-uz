@@ -26,6 +26,10 @@ h3 { font-size: 18px; margin-top: 20px; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .soft { color: var(--soft); font-size: 14px; }
 .err { color: var(--hot); }
+.page a { color: var(--cy); }
+ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 68ch; }
+ol li { display: list-item; padding: 0; border: 0; }
+#auth > p.note { border: 1px solid var(--hot); color: #ffe1b3; }
 .row { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 p:empty { display: none; }
 
@@ -69,8 +73,8 @@ li > span { flex: 1 1 180px; overflow-wrap: anywhere; }
 li.done > span { text-decoration: line-through; color: var(--soft); }
 li button.open { flex: 1 1 180px; text-align: start; border-color: transparent; padding-inline: 0; overflow-wrap: anywhere; }
 input[type=checkbox] { flex: none; width: 24px; height: 24px; accent-color: var(--cy); }
-#tf { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; width: 100%; max-width: 760px; }
-#tf .grow { flex: 1 1 240px; }
+#tf, #kf { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; width: 100%; max-width: 760px; }
+#tf .grow, #kf .grow { flex: 1 1 240px; }
 .set { display: flex; gap: 12px; align-items: center; min-height: 44px; font-size: 16px; color: var(--ink); }
 
 li button.open { background: none; }

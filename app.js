@@ -37,6 +37,7 @@ const FORMS = {
   reset: { title: "Yangi parol", go: "Saqlash", pass: "Yangi parol, kamida 8 belgi" },
 };
 let form = "in", user = null;
+$("inapp").hidden = !/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent);
 const showForm = (name, message = "") => {
   form = name;
   const f = FORMS[name];
@@ -93,6 +94,7 @@ const enter = (u) => {
   fresh();
   view("chat");
   loadTasks();
+  checkKey();
 };
 const leave = (message) => {
   halt();
@@ -112,6 +114,55 @@ db.auth.onAuthStateChange((event, session) => {
   });
 });
 const linkError = /error_code=/.test(location.hash) ? "Havola eskirgan yoki ishlatib bo'lingan. Kirib ko'ring yoki yangi havola so'rang." : "";
+
+// ---------- Claude kaliti ----------
+// Har kimning o'z kaliti faqat shu qurilmada turadi va har savol bilan birga yuboriladi.
+const slot = () => `claude_key:${user?.id}`;
+const ownKey = () => pref(slot(), null);
+const dropKey = () => { try { localStorage.removeItem(slot()); } catch { /* maxfiy oyna */ } };
+const server = async (method, data, signal) => {
+  const { data: { session } } = await db.auth.getSession();
+  return fetch(`${url}/functions/v1/pegasus`, {
+    method, signal, body: data && JSON.stringify(data),
+    headers: { Authorization: `Bearer ${session?.access_token}`, apikey: key, "Content-Type": "application/json" },
+  });
+};
+const showKey = (owner) => {
+  const own = ownKey();
+  $("kstate").textContent = own ? `Kalit saqlangan, oxiri ...${own.slice(-4)}.` : owner ? "Siz Pegasus egasisiz, sizga alohida kalit kerak emas." : "Kalit hali kiritilmagan.";
+  $("kopen").textContent = own ? "Kalitni almashtirish" : "Kalitni kiritish";
+  $("kdrop").hidden = !own;
+};
+async function checkKey() {
+  showKey();
+  if (ownKey()) return;
+  const id = user.id;
+  try {
+    const r = await server("PUT", {});
+    const { ready } = await r.json();
+    if (!r.ok || user?.id !== id) return;
+    showKey(ready);
+    if (!ready) view("key");
+  } catch { /* aloqa yo'q: kalit kerakligini server birinchi savolda aytadi */ }
+}
+$("kopen").onclick = () => view("key");
+$("kdrop").onclick = () => { dropKey(); checkKey(); };
+$("kf").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $("kt").value.trim();
+  $("kgo").disabled = true;
+  $("kinfo").textContent = "Tekshirilyapti…";
+  try {
+    const r = await server("PUT", { key: text });
+    if (!r.ok) { $("kinfo").textContent = (await r.json()).error; return; }
+    keep(slot(), text);
+    $("kt").value = "";
+    showKey();
+    view("chat");
+    add("act", "Kalit saqlandi. Savolingizni yozing.");
+  } catch { $("kinfo").textContent = "Kalitni tekshirib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."; }
+  finally { $("kgo").disabled = false; }
+};
 
 // ---------- Suhbat ----------
 const MODES = { idle: "Tayyorman", listen: "Eshityapman…", think: "Javob tayyorlayapman…", speak: "Gapiryapman…" };
@@ -165,19 +216,14 @@ async function send(text, spoken) {
     } else if (e.type === "tool") {
       if (p) linkify(p);
       p = null; add("act", NAMES[e.name] ?? "Ishlayapman");
-    } else if (e.type === "error") add("err", e.text);
+    } else if (e.type === "error") linkify(add("err", e.text));
     else if (e.type === "end") done = e;
   };
   try {
-    const { data: { session } } = await db.auth.getSession();
-    const r = await fetch(`${url}/functions/v1/pegasus`, {
-      method: "POST", signal: me.signal,
-      headers: { Authorization: `Bearer ${session?.access_token}`, apikey: key, "Content-Type": "application/json" },
-      body: JSON.stringify({ text, chat_id: chat, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
-    });
+    const r = await server("POST", { text, chat_id: chat, key: ownKey(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }, me.signal);
     if (!r.ok) {
       const b = await r.json().catch(() => ({}));
-      if (mine()) { add("err", b.error ?? "Pegasus hozir javob bera olmayapti."); if (r.status !== 404) { q.value = text; fit(); } }
+      if (mine()) { add("err", b.error ?? "Pegasus hozir javob bera olmayapti."); if (r.status !== 404) { q.value = text; fit(); } if (r.status === 403) view("key"); }
     } else {
       const reader = r.body.getReader(), dec = new TextDecoder();
       let buf = "";
@@ -203,7 +249,7 @@ async function send(text, spoken) {
   if (done) {
     if (done.chat_id) chat = done.chat_id;
     if (!done.saved) add("act", "Bu javob tarixga saqlanmadi.");
-    $("quota").textContent = `Bugun yana ${done.left} ta savol berishingiz mumkin.`;
+    $("quota").textContent = done.left == null ? "" : `Bugun yana ${done.left} ta savol berishingiz mumkin.`;
     if (done.ok) say(part, spoken);
   }
   loadTasks();
@@ -364,15 +410,15 @@ setInterval(remind, 20_000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && user && !running) loadTasks(); });
 
 // ---------- Sozlamalar ----------
-$("out").onclick = async () => { await db.auth.signOut({ scope: "local" }); };
+$("out").onclick = async () => { dropKey(); await db.auth.signOut({ scope: "local" }); };
 $("erase").onclick = async (e) => {
   const b = e.currentTarget;
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Hamma suhbat va vazifalar o'chadi. O'chirilsinmi?"; return; }
   b.disabled = true;
   try {
-    const { data: { session } } = await db.auth.getSession();
-    const r = await fetch(`${url}/functions/v1/pegasus`, { method: "DELETE", headers: { Authorization: `Bearer ${session?.access_token}`, apikey: key } });
+    const r = await server("DELETE");
     if (!r.ok) throw new Error((await r.json()).error);
+    dropKey();
     await db.auth.signOut({ scope: "local" });
     $("amsg").textContent = "Akkauntingiz va hamma ma'lumotingiz o'chirildi.";
   } catch { $("sinfo").textContent = "Akkaunt o'chirilmadi. Birozdan keyin qayta urinib ko'ring."; }
@@ -400,6 +446,7 @@ function view(name) {
   for (const b of document.querySelectorAll("nav button")) b.dataset.v === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
   if (name === "chats") loadChats();
   if (name === "tasks") loadTasks();
+  if (name === "key") { $("kt").value = ""; $("kinfo").textContent = ""; }
   if (name === "settings") { resetErase(); $("sinfo").textContent = ""; }
 }
 document.querySelector("nav").onclick = (e) => { const b = e.target.closest("button"); if (b) view(b.dataset.v); };

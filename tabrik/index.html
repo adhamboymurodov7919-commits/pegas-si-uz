@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 yangi yil tabriknomasi</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<main>
+  <section id="form">
+    <h1>2027 tabriknomasi</h1>
+    <p class="lead">Ism va rasmni kiriting. Ovozli video tabrik tayyor bo‘ladi.</p>
+
+    <div class="photo">
+      <canvas id="star" width="520" height="520" aria-hidden="true"></canvas>
+      <label id="pick" class="pick" for="file">Rasm tanlash</label>
+      <input id="file" type="file" accept="image/*">
+    </div>
+    <div id="adjust" class="adjust" hidden>
+      <label for="zoom">Kattalik</label>
+      <input id="zoom" type="range" min="1" max="4" step="0.01" value="1">
+      <label for="file" class="again">Almashtirish</label>
+      <p>Rasmni barmoq bilan surib, yuzni markazga keltiring.</p>
+    </div>
+
+    <label class="field" for="first">Ism</label>
+    <input id="first" type="text" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Masalan, Dilnoza">
+    <p id="voice" class="hint" aria-live="polite"></p>
+    <label class="field" for="last">Familiya</label>
+    <input id="last" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Masalan, Karimova">
+
+    <button id="make" type="button">Tabrik tayyorlash</button>
+    <p id="problem" class="problem" role="alert"></p>
+    <p class="note">Rasm serverda saqlanmaydi: video telefoningizning o‘zida tayyorlanadi va faqat sizning chatingizga yuboriladi.</p>
+  </section>
+
+  <section id="work" hidden>
+    <canvas id="stage" width="720" height="1280"></canvas>
+    <div class="bar"><i id="fill"></i></div>
+    <p id="state" class="lead">Tabrik tayyorlanmoqda. Oynani yopmang.</p>
+  </section>
+
+  <section id="done" hidden>
+    <video id="player" playsinline controls></video>
+    <button id="send" type="button">Chatga yuborish</button>
+    <a id="save" class="button" download="tabrik-2027.mp4" hidden>Videoni saqlash</a>
+    <button id="restart" type="button" class="quiet">Boshqa tabrik yasash</button>
+    <p id="sent" class="lead" role="status"></p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

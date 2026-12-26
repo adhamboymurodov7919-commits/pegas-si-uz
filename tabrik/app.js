@@ -1,7 +1,7 @@
-import { address, CLOSENESS } from "./closeness.js?v=2";
-import { nameKey, tidy } from "./names.js?v=2";
-import { star } from "./scene.js?v=2";
-import { canMakeVideo, makeVideo } from "./video.js?v=2";
+import { address, CLOSENESS } from "./closeness.js?v=3";
+import { tidy, voiceOf } from "./names.js?v=3";
+import { star } from "./scene.js?v=3";
+import { canMakeVideo, makeVideo } from "./video.js?v=3";
 
 const SERVER = "https://vradwvdlcaiarzxrjehu.supabase.co/functions/v1/tabrik";
 const $ = (id) => document.getElementById(id);
@@ -91,7 +91,7 @@ async function read() {
   const first = tidy($("first").value), last = tidy($("last").value), pick = $("who").value;
   const own = pick === OWN ? $("own").value.trim().replace(/[!.,\s]+$/, "") : "";
   const who = CLOSENESS.find((c) => c.id === pick);
-  return { first, last, pick, own, ...address({ who, own: own && tidy(own[0].toUpperCase() + own.slice(1), false), first, voice: (await names)[nameKey(first)] }) };
+  return { first, last, pick, own, ...address({ who, own: own && tidy(own[0].toUpperCase() + own.slice(1), false), first, voice: voiceOf(first, await names) }) };
 }
 let turn = 0;
 async function explain() {

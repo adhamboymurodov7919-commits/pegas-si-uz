@@ -1,6 +1,6 @@
 // Videoni telefonning o'zida yig'adi: kadrlar canvas'dan, ovoz tayyor AAC bo'laklardan. Rasm hech qayerga yuborilmaydi.
 import { ArrayBufferTarget, Muxer } from "./mp4-muxer.mjs";
-import { createScene, FPS, H, W } from "./scene.js?v=2";
+import { createScene, FPS, H, W } from "./scene.js?v=3";
 
 const BITRATE = 2_200_000;
 const RATE = 44100, STEP = (1024 / RATE) * 1e6;

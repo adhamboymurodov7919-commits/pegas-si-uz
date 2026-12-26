@@ -4,7 +4,7 @@ const CYR = { а: "a", б: "b", в: "v", г: "g", ғ: "g", д: "d", е: "e", ё:
 export const nameKey = (name) =>
   [...name.trim().toLowerCase()].map((c) => CYR[c] ?? c).join("").replace(/[^a-z]/g, "").replace(/kh|x/g, "h").replace(/(.)\1/g, "$1");
 
-/** Ortiqcha bo'shliqlarni olib tashlaydi, bosh harflarni va o‘/g‘ belgilarini to'g'rilaydi. */
-export const tidy = (name) =>
+/** Ortiqcha bo'shliqlarni olib tashlaydi, o‘/g‘ belgilarini va (caps bo'lsa) har so'zning bosh harfini to'g'rilaydi. */
+export const tidy = (name, caps = true) =>
   name.trim().replace(/\s+/g, " ").replace(/([OoGg])['`´ʻʼ’‘]/g, "$1‘").replace(/['`´ʻʼ]/g, "’")
-    .replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+    .replace(/(^|[\s-])(\p{L})/gu, (all, a, b) => caps ? a + b.toUpperCase() : all);

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>2027 yangi yil tabriknomasi</title>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <main>
   <section id="form">
     <h1>2027 tabriknomasi</h1>
-    <p class="lead">Ism va rasmni kiriting. Ovozli video tabrik tayyor bo‘ladi.</p>
+    <p class="lead">Yaqiningizning rasmi va ismini kiriting. Ovozli video tabrik tayyor bo‘ladi.</p>
 
     <div class="photo">
       <canvas id="star" width="520" height="520" aria-hidden="true"></canvas>
@@ -26,11 +26,14 @@
       <p>Rasmni barmoq bilan surib, yuzni markazga keltiring.</p>
     </div>
 
+    <label class="field" for="who">Bu inson sizga kim?</label>
+    <select id="who"><option value="">Tanlanmagan</option></select>
+    <input id="own" type="text" maxlength="28" autocomplete="off" enterkeyhint="next" placeholder="Masalan, Jonajon kursdoshim" aria-label="Murojaatni o‘zingiz yozing" hidden>
     <label class="field" for="first">Ism</label>
     <input id="first" type="text" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Masalan, Dilnoza">
-    <p id="voice" class="hint" aria-live="polite"></p>
     <label class="field" for="last">Familiya</label>
     <input id="last" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Masalan, Karimova">
+    <p id="voice" class="hint" aria-live="polite"></p>
 
     <button id="make" type="button">Tabrik tayyorlash</button>
     <p id="problem" class="problem" role="alert"></p>
@@ -51,6 +54,6 @@
     <p id="sent" class="lead" role="status"></p>
   </section>
 </main>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 // 2027 tabrigi sahnasi. draw(ctx, t) istalgan t soniya uchun kadr chizadi, shuning uchun video ham, ko'rinish ham bir xil chiqadi.
-export const W = 720, H = 1280, FPS = 30, DURATION = 22.6;
-export const BODY = 3.0; // tabrik matni boshlanadigan soniya
+export const W = 720, H = 1280, FPS = 30;
+const LENGTH = 22.6;
+const BODY = 3.0; // tabrik matni boshlanadigan soniya
+const EXTRA = 2.0; // ismdan keyin murojaat ham aytilsa, tabrik shuncha soniya kech boshlanadi
 
 const GOLD = "#f3c766", PALE = "#fff3d6", TEAL = "#1f9fa3";
 const TITLE = "Philosopher", TEXT = "Golos Text";
@@ -191,8 +193,12 @@ function fit(ctx, text, size, width, font = TITLE, weight = 700) {
   if (w > width) ctx.font = `${weight} ${Math.floor((size * width) / w)}px "${font}"`;
 }
 
-/** photo: kvadrat canvas. first, last: ko'rsatiladigan ism va familiya. tag: pastdagi bot nomi. */
-export function createScene({ photo, first, last, tag = "@aitahlilnews_bot" }) {
+/**
+ * photo: kvadrat canvas. name: ism va familiya. hello: salomdagi katta yozuv, then: undan keyingi murojaat (bo'lsa).
+ * title: ism ustidagi murojaat. tag: pastdagi bot nomi. { draw, duration } qaytaradi.
+ */
+export function createScene({ photo, name, hello, then, title, tag = "@aitahlilnews_bot" }) {
+  const shift = then ? EXTRA : 0, duration = LENGTH + shift, S1 = BODY + shift + 0.05;
   const SKY = layer(W, H, sky), CITY = layer(W, 480, city), R = 215;
   const FRAME = frame(R);
   const FACE = layer(R * 2, R * 2, (c) => {
@@ -249,14 +255,15 @@ export function createScene({ photo, first, last, tag = "@aitahlilnews_bot" }) {
     ctx.restore();
   };
 
-  return function draw(ctx, t) {
+  function draw(ctx, t) {
+    const u = t - shift; // salomdan keyingi qismlar soati
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
     ctx.drawImage(SKY, 0, 0);
 
     // mushaklar yog'dusi va uchqunlari
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     for (const b of shells) {
-      const p = (t - b.t) / 2.3;
+      const p = (u - b.t) / 2.3;
       if (p <= 0 || p >= 1) continue;
       const flash = Math.max(0, 1 - p * 5);
       if (flash) { ctx.globalAlpha = flash * 0.8; const s = b.size * 3.4; ctx.drawImage(glows[b.color], b.x - s / 2, b.y - s / 2, s, s); }
@@ -296,39 +303,42 @@ export function createScene({ photo, first, last, tag = "@aitahlilnews_bot" }) {
     ctx.globalAlpha = 1;
 
     // 1-qism: salom va rasm
-    const s1 = show(t, 0.15, BODY + 0.05, 0.7, 0.45);
+    const s1 = show(t, 0.15, S1, 0.7, 0.45);
     portrait(ctx, W / 2, 470, (0.72 + 0.28 * back(ramp(t, 0.1, 0.9))) * (1 + t * 0.008), s1, t);
-    label(ctx, "Assalomu alaykum,", 150, 50, PALE, { a: show(t, 0.45, BODY + 0.05), dy: 18 * (1 - out(ramp(t, 0.45, 0.6))) });
-    label(ctx, `${first}!`, 815, 104, GOLD, { a: show(t, 1.15, BODY + 0.05), dy: 26 * (1 - out(ramp(t, 1.15, 0.6))) });
+    label(ctx, "Assalomu alaykum,", 150, 50, PALE, { a: show(t, 0.45, S1), dy: 18 * (1 - out(ramp(t, 0.45, 0.6))) });
+    label(ctx, `${hello}!`, 815, 104, GOLD, { a: show(t, 1.15, BODY + 0.05), dy: 26 * (1 - out(ramp(t, 1.15, 0.6))) });
+    if (then) label(ctx, `${then}!`, 815, 104, GOLD, { a: show(t, BODY + 0.05, S1), dy: 26 * (1 - out(ramp(t, BODY + 0.05, 0.5))) });
 
     // 2-qism: 2026 → 2027
-    const y1 = show(t, BODY + 0.2, PHOTO2 + 0.05, 0.6, 0.4);
-    const pop = 1 + 0.07 * Math.sin(Math.PI * ramp(t, FLIP + 0.3, 0.5));
+    const y1 = show(u, BODY + 0.2, PHOTO2 + 0.05, 0.6, 0.4);
+    const pop = 1 + 0.07 * Math.sin(Math.PI * ramp(u, FLIP + 0.3, 0.5));
     ctx.save(); ctx.translate(W / 2, 520); ctx.scale(pop, pop); ctx.translate(-W / 2, -520);
-    year(ctx, t, 600, 268, y1, ramp(t, FLIP, 0.7)); ctx.restore();
-    label(ctx, "Yangi yil bilan", 330, 52, PALE, { a: show(t, BODY + 2.6, PHOTO2 + 0.05) });
-    label(ctx, "chin dildan tabriklayman!", 715, 52, PALE, { a: show(t, BODY + 3.2, PHOTO2 + 0.05), dy: 18 * (1 - out(ramp(t, BODY + 3.2, 0.5))) });
+    year(ctx, u, 600, 268, y1, ramp(u, FLIP, 0.7)); ctx.restore();
+    label(ctx, "Yangi yil bilan", 330, 52, PALE, { a: show(u, BODY + 2.6, PHOTO2 + 0.05) });
+    label(ctx, "chin dildan tabriklayman!", 715, 52, PALE, { a: show(u, BODY + 3.2, PHOTO2 + 0.05), dy: 18 * (1 - out(ramp(u, BODY + 3.2, 0.5))) });
 
     // 3-qism: tilaklar
-    const s3 = out(ramp(t, PHOTO2, 0.6)), end = inOut(ramp(t, FINAL, 0.8));
-    portrait(ctx, W / 2, 310 + end * 145, (0.8 + 0.2 * back(ramp(t, PHOTO2, 0.8))) * (0.95 - end * 0.1), s3, t);
-    const full = `${first} ${last}`.trim();
-    label(ctx, full, 612 + end * 118, 62, PALE, { a: s3, dy: 18 * (1 - s3) });
+    const s3 = out(ramp(u, PHOTO2, 0.6)), end = inOut(ramp(u, FINAL, 0.8));
+    portrait(ctx, W / 2, 310 + end * 145, (0.8 + 0.2 * back(ramp(u, PHOTO2, 0.8))) * (0.95 - end * 0.1), s3, t);
+    if (title && name) label(ctx, title, 576 + end * 112, 46, GOLD, { a: s3, dy: 18 * (1 - s3) });
+    label(ctx, name || title, (title && name ? 630 : 612) + end * 112, 60, PALE, { a: s3, dy: 18 * (1 - s3) });
     for (const w of WISHES) {
       const n = w.words.length;
       w.words.forEach(([word, at], i) => {
-        const a = show(t, BODY + at, w.to, 0.45, 0.3);
-        label(ctx, word, 692 + i * 64 + (n === 1 ? 14 : 0), n === 1 ? 58 : 54, GOLD, { a, dy: 22 * (1 - out(ramp(t, BODY + at, 0.5))) });
+        const a = show(u, BODY + at, w.to, 0.45, 0.3);
+        label(ctx, word, (title && name ? 700 : 692) + i * (title && name ? 58 : 64) + (n === 1 ? 14 : 0), n === 1 ? 58 : 54, GOLD, { a, dy: 22 * (1 - out(ramp(u, BODY + at, 0.5))) });
       });
     }
 
     // yakun
-    year(ctx, t, 212, 185, out(ramp(t, FINAL + 0.35, 0.7)), 1);
-    label(ctx, "Yangi yilingiz muborak bo‘lsin!", 802, 46, GOLD, { a: out(ramp(t, FINAL + 0.5, 0.6)), dy: 18 * (1 - out(ramp(t, FINAL + 0.5, 0.6))) });
-    label(ctx, tag, 1240, 27, "#123253", { a: 0.9 * out(ramp(t, FINAL + 1.2, 0.6)), font: TEXT, weight: 500 });
+    year(ctx, u, 212, 185, out(ramp(u, FINAL + 0.35, 0.7)), 1);
+    label(ctx, "Yangi yilingiz muborak bo‘lsin!", 802, 46, GOLD, { a: out(ramp(u, FINAL + 0.5, 0.6)), dy: 18 * (1 - out(ramp(u, FINAL + 0.5, 0.6))) });
+    label(ctx, tag, 1240, 27, "#123253", { a: 0.9 * out(ramp(u, FINAL + 1.2, 0.6)), font: TEXT, weight: 500 });
 
     ctx.globalAlpha = 1;
-    const dark = Math.max(1 - ramp(t, 0, 0.35), ramp(t, DURATION - 0.5, 0.5)) * 0.9;
+    const dark = Math.max(1 - ramp(t, 0, 0.35), ramp(t, duration - 0.5, 0.5)) * 0.9;
     if (dark > 0) { ctx.fillStyle = `rgba(6,12,32,${dark})`; ctx.fillRect(0, 0, W, H); }
-  };
+  }
+
+  return { draw, duration };
 }

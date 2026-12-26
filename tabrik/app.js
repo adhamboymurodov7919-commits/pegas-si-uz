@@ -1,6 +1,7 @@
-import { nameKey, tidy } from "./names.js";
-import { star } from "./scene.js";
-import { canMakeVideo, makeVideo } from "./video.js";
+import { address, CLOSENESS } from "./closeness.js?v=2";
+import { nameKey, tidy } from "./names.js?v=2";
+import { star } from "./scene.js?v=2";
+import { canMakeVideo, makeVideo } from "./video.js?v=2";
 
 const SERVER = "https://vradwvdlcaiarzxrjehu.supabase.co/functions/v1/tabrik";
 const $ = (id) => document.getElementById(id);
@@ -76,25 +77,41 @@ pad.addEventListener("pointermove", (e) => {
 });
 for (const type of ["pointerup", "pointercancel"]) pad.addEventListener(type, () => { grip = null; });
 
-// Ism ovozda bormi
-const voiceFor = async (first) => (await names)[nameKey(first)];
-$("first").addEventListener("input", async () => {
+// Kimga: ro'yxatdan yoki o'zi yozadi
+const OWN = "own";
+for (const c of CLOSENESS) {
+  let group = [...$("who").querySelectorAll("optgroup")].find((g) => g.label === c.group);
+  if (!group) { group = document.createElement("optgroup"); group.label = c.group; $("who").append(group); }
+  group.append(new Option(c.label, c.id));
+}
+$("who").append(new Option("Boshqa (o‘zim yozaman)", OWN));
+
+/** Formadagi yozuvlar va ularga mos murojaat. */
+async function read() {
+  const first = tidy($("first").value), last = tidy($("last").value), pick = $("who").value;
+  const own = pick === OWN ? $("own").value.trim().replace(/[!.,\s]+$/, "") : "";
+  const who = CLOSENESS.find((c) => c.id === pick);
+  return { first, last, pick, own, ...address({ who, own: own && tidy(own[0].toUpperCase() + own.slice(1), false), first, voice: (await names)[nameKey(first)] }) };
+}
+let turn = 0;
+async function explain() {
   problem();
-  const first = $("first").value;
-  const known = await voiceFor(first);
-  if (first !== $("first").value) return;
-  $("voice").textContent = !first.trim() ? "" : known
-    ? "Bu ism ovozda ham aytiladi."
-    : "Ism videoda yoziladi, ovozda esa «aziz do‘stim» deyiladi.";
-});
+  $("own").hidden = $("who").value !== OWN;
+  const mine = ++turn, { hint } = await read();
+  if (mine === turn) $("voice").textContent = hint;
+}
+for (const id of ["who", "own", "first"]) $(id).addEventListener("input", explain);
+$("who").addEventListener("change", () => { if ($("who").value === OWN) $("own").focus(); });
+$("own").addEventListener("keydown", (e) => { if (e.key === "Enter") $("first").focus(); });
 $("first").addEventListener("keydown", (e) => { if (e.key === "Enter") $("last").focus(); });
 $("last").addEventListener("keydown", (e) => { if (e.key === "Enter") $("last").blur(); });
 
 let result = null;
 $("make").addEventListener("click", async () => {
-  const first = tidy($("first").value), last = tidy($("last").value);
+  const { first, last, pick, own, title, hello, then, audio } = await read();
   if (!image) return problem("Avval rasm tanlang.");
-  if (!first) { $("first").focus(); return problem("Ismni yozing."); }
+  if (pick === OWN && !own) { $("own").focus(); return problem("Murojaatni yozing yoki ro‘yxatdan tanlang."); }
+  if (!first && !title) { $("first").focus(); return problem("Ismni yozing yoki kimligini tanlang."); }
   problem();
   if (!await canMakeVideo()) return problem("Bu telefonda video tayyorlab bo‘lmadi. Telegram'ni yangilang yoki boshqa telefonda oching.");
   const photo = document.createElement("canvas");
@@ -105,9 +122,9 @@ $("make").addEventListener("click", async () => {
   let awake;
   try {
     awake = await navigator.wakeLock?.request("screen").catch(() => null);
-    await Promise.all(["700 90px Philosopher", '500 27px "Golos Text"'].map((f) => document.fonts.load(f, `2027 @ ‘’ ${first} ${last}`)));
+    await Promise.all(["700 90px Philosopher", '500 27px "Golos Text"'].map((f) => document.fonts.load(f, `2027 @ ‘’ ${first} ${last} ${title}`)));
     result = await makeVideo({
-      canvas: $("stage"), photo, first, last, voice: (await voiceFor(first)) ?? "dostim",
+      canvas: $("stage"), photo, text: { name: `${first} ${last}`.trim(), hello, then, title }, audio,
       progress: (p) => { $("fill").style.width = `${p * 100}%`; },
     });
   } catch (e) {
@@ -135,6 +152,7 @@ $("send").addEventListener("click", async () => {
     form.set("initData", initData);
     form.set("video", result.video, "tabrik-2027.mp4");
     form.set("thumb", result.thumb, "thumb.jpg");
+    form.set("duration", String(Math.round(result.duration)));
     const res = await fetch(SERVER, { method: "POST", body: form });
     const answer = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error("server"), { text: answer.problem });

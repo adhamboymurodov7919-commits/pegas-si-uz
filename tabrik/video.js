@@ -1,6 +1,6 @@
 // Videoni telefonning o'zida yig'adi: kadrlar canvas'dan, ovoz tayyor AAC bo'laklardan. Rasm hech qayerga yuborilmaydi.
 import { ArrayBufferTarget, Muxer } from "./mp4-muxer.mjs";
-import { createScene, DURATION, FPS, H, W } from "./scene.js";
+import { createScene, FPS, H, W } from "./scene.js?v=2";
 
 const BITRATE = 2_200_000;
 const RATE = 44100, STEP = (1024 / RATE) * 1e6;
@@ -34,15 +34,15 @@ async function load(url) {
   return aacFrames(await res.arrayBuffer());
 }
 
-/** voice: ism yozuvi fayli. progress(0..1) har kadrda chaqiriladi. { video, thumb } qaytaradi. */
-export async function makeVideo({ canvas, photo, first, last, voice, progress }) {
+/** text: createScene yozuvlari. audio: ketma-ket ulanadigan ovoz fayllari. progress(0..1) har kadrda chaqiriladi. */
+export async function makeVideo({ canvas, photo, text, audio, progress }) {
   const config = await pickCodec();
   if (!config) throw new Error("H.264 yo'q");
-  const [hello, body] = await Promise.all([load(`audio/${voice}.aac`), load("audio/tabrik.aac")]);
+  const sound = (await Promise.all(audio.map((name) => load(`audio/${name}.aac`)))).flat();
 
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d", { alpha: false });
-  const draw = createScene({ photo, first, last });
+  const { draw, duration } = createScene({ photo, ...text });
 
   const muxer = new Muxer({
     target: new ArrayBufferTarget(), fastStart: "in-memory",
@@ -53,7 +53,7 @@ export async function makeVideo({ canvas, photo, first, last, voice, progress })
   const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => { failed = e; } });
   encoder.configure(config);
 
-  const total = Math.round(DURATION * FPS);
+  const total = Math.round(duration * FPS);
 
   try {
     for (let i = 0; i < total; i++) {
@@ -74,15 +74,15 @@ export async function makeVideo({ canvas, photo, first, last, voice, progress })
 
   // AudioSpecificConfig: AAC-LC, 44100 Hz, 2 kanal
   const meta = { decoderConfig: { codec: "mp4a.40.2", numberOfChannels: 2, sampleRate: RATE, description: new Uint8Array([0x12, 0x10]) } };
-  [...hello, ...body].forEach((data, i) => {
-    if (i * STEP < DURATION * 1e6) muxer.addAudioChunkRaw(data, "key", Math.round(i * STEP), Math.round(STEP), meta);
+  sound.forEach((data, i) => {
+    if (i * STEP < duration * 1e6) muxer.addAudioChunkRaw(data, "key", Math.round(i * STEP), Math.round(STEP), meta);
   });
   muxer.finalize();
 
   const small = document.createElement("canvas");
   small.width = 180; small.height = 320;
-  draw(ctx, DURATION - 1.5);
+  draw(ctx, duration - 1.5);
   small.getContext("2d").drawImage(canvas, 0, 0, 180, 320);
   const thumb = await new Promise((r) => small.toBlob(r, "image/jpeg", 0.85));
-  return { video: new Blob([muxer.target.buffer], { type: "video/mp4" }), thumb };
+  return { video: new Blob([muxer.target.buffer], { type: "video/mp4" }), thumb, duration };
 }

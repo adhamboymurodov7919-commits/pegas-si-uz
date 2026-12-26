@@ -1,7 +1,7 @@
-import { address, CLOSENESS } from "./closeness.js?v=3";
-import { tidy, voiceOf } from "./names.js?v=3";
-import { star } from "./scene.js?v=3";
-import { canMakeVideo, makeVideo } from "./video.js?v=3";
+import { address, CLOSENESS } from "./closeness.js?v=4";
+import { tidy, voiceOf } from "./names.js?v=4";
+import { star } from "./scene.js?v=4";
+import { canMakeVideo, makeVideo } from "./video.js?v=4";
 
 const SERVER = "https://vradwvdlcaiarzxrjehu.supabase.co/functions/v1/tabrik";
 const $ = (id) => document.getElementById(id);
@@ -11,7 +11,7 @@ tg?.ready();
 tg?.expand();
 tg?.disableVerticalSwipes?.();
 
-const names = fetch("audio/names.json").then((r) => r.json()).catch(() => ({}));
+const names = fetch("audio/names.json?v=4").then((r) => r.json()).catch(() => ({}));
 const view = (id) => { for (const s of ["form", "work", "done"]) $(s).hidden = s !== id; scrollTo(0, 0); };
 const problem = (text = "") => { $("problem").textContent = text; };
 

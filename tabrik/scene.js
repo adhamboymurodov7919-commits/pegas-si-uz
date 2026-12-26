@@ -1,13 +1,13 @@
 // 2027 tabrigi sahnasi. draw(ctx, t) istalgan t soniya uchun kadr chizadi, shuning uchun video ham, ko'rinish ham bir xil chiqadi.
 export const W = 720, H = 1280, FPS = 30;
-const LENGTH = 22.6;
+const LENGTH = 24.6;
 const BODY = 3.0; // tabrik matni boshlanadigan soniya
 const EXTRA = 2.0; // ismdan keyin murojaat ham aytilsa, tabrik shuncha soniya kech boshlanadi
 
 const GOLD = "#f3c766", PALE = "#fff3d6", TEAL = "#1f9fa3";
 const TITLE = "Philosopher", TEXT = "Golos Text";
 // Ovozdagi so'zlar vaqti (matn boshidan)
-const FLIP = BODY + 1.75, PHOTO2 = BODY + 5.05, FINAL = BODY + 15.3;
+const FLIP = BODY + 1.75, PHOTO2 = BODY + 5.05, FINAL = BODY + 15.3, INVITE = BODY + 17.5; // INVITE: ovoz tugagach botga taklif chiqadi
 const WISHES = [
   { from: BODY + 5.2, to: BODY + 9.6, words: [["Tinchlik", 6.6], ["Baraka", 7.3], ["Quvonch", 8.15]] },
   { from: BODY + 9.6, to: BODY + 13.3, words: [["Mustahkam sog‘liq", 9.65], ["Omadli ishlar", 11.25]] },
@@ -195,7 +195,7 @@ function fit(ctx, text, size, width, font = TITLE, weight = 700) {
 
 /**
  * photo: kvadrat canvas. name: ism va familiya. hello: salomdagi katta yozuv, then: undan keyingi murojaat (bo'lsa).
- * title: ism ustidagi murojaat. tag: pastdagi bot nomi. { draw, duration } qaytaradi.
+ * title: ism ustidagi murojaat. tag: oxirgi taklifdagi bot nomi. { draw, duration } qaytaradi.
  */
 export function createScene({ photo, name, hello, then, title, tag = "@aitahlilnews_bot" }) {
   const shift = then ? EXTRA : 0, duration = LENGTH + shift, S1 = BODY + shift + 0.05;
@@ -333,7 +333,23 @@ export function createScene({ photo, name, hello, then, title, tag = "@aitahliln
     // yakun
     year(ctx, u, 212, 185, out(ramp(u, FINAL + 0.35, 0.7)), 1);
     label(ctx, "Yangi yilingiz muborak bo‘lsin!", 802, 46, GOLD, { a: out(ramp(u, FINAL + 0.5, 0.6)), dy: 18 * (1 - out(ramp(u, FINAL + 0.5, 0.6))) });
-    label(ctx, tag, 1240, 27, "#123253", { a: 0.9 * out(ramp(u, FINAL + 1.2, 0.6)), font: TEXT, weight: 500 });
+
+    // botga taklif
+    const ask = out(ramp(u, INVITE, 0.6));
+    if (ask > 0.003) {
+      const dy = 60 * (1 - ask);
+      ctx.save(); ctx.globalAlpha = ask; ctx.translate(0, dy);
+      ctx.beginPath(); ctx.roundRect(40, 868, 640, 356, 36); ctx.fillStyle = "rgba(8,20,50,.93)"; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = GOLD; ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(80, 1064, 560, 124, 28); ctx.fillStyle = GOLD; ctx.fill();
+      ctx.restore();
+      label(ctx, "Sizga ham shunday", 940, 52, PALE, { a: ask, dy, width: 580 });
+      label(ctx, "tabriknomalar kerakmi?", 1006, 52, PALE, { a: ask, dy, width: 580 });
+      ctx.save(); ctx.globalAlpha = ask; ctx.translate(W / 2, dy); ctx.textAlign = "center"; ctx.fillStyle = "#0a1a3c";
+      ctx.font = `500 34px "${TEXT}"`; ctx.fillText("Botga o‘ting:", 0, 1112);
+      fit(ctx, tag, 46, 510, TEXT, 500); ctx.fillText(tag, 0, 1164);
+      ctx.restore();
+    }
 
     ctx.globalAlpha = 1;
     const dark = Math.max(1 - ramp(t, 0, 0.35), ramp(t, duration - 0.5, 0.5)) * 0.9;
